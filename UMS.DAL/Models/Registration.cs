@@ -19,6 +19,6 @@ namespace UMS.DAL.Models
         public DateTime RegistrationDate { get; set; }
 
         [Timestamp]
-        public byte[] RowVersion { get; set; } = null!;//row
+        public byte[] RowVersion { get; set; } = null!;
     }
 }
