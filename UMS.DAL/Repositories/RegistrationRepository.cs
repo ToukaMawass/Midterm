@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Data;
+using Microsoft.EntityFrameworkCore;
 using UMS.DAL.Data;
 using UMS.DAL.Models;
 
@@ -32,32 +33,24 @@ namespace UMS.DAL.Repositories
                 .AsQueryable();
 
             if (studentId.HasValue)
-            {
                 query = query.Where(r =>
                     r.StudentId == studentId.Value);
-            }
 
             if (semesterId.HasValue)
-            {
                 query = query.Where(r =>
                     r.SemesterId == semesterId.Value);
-            }
 
             if (courseId.HasValue)
-            {
                 query = query.Where(r =>
                     r.CourseId == courseId.Value);
-            }
 
             if (!string.IsNullOrWhiteSpace(search))
-            {
                 query = query.Where(r =>
                     r.Student.Fname.Contains(search) ||
                     r.Student.Lname.Contains(search) ||
                     r.Course.Name.Contains(search) ||
                     r.Course.Code.Contains(search) ||
                     r.Semester.Name.Contains(search));
-            }
 
             int totalCount = await query.CountAsync();
 
@@ -174,6 +167,28 @@ namespace UMS.DAL.Repositories
             _context.registrations.Remove(registration);
 
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<T> ExecuteInTransaction<T>(
+            Func<Task<T>> operation)
+        {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            try
+            {
+                var result = await operation();
+
+                await transaction.CommitAsync();
+
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
     }
 }

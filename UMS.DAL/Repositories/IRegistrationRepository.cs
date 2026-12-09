@@ -49,5 +49,8 @@ namespace UMS.DAL.Repositories
         Task DeleteRegistration(
             Registration registration,
             byte[] rowVersion);
+
+        Task<T> ExecuteInTransaction<T>(
+            Func<Task<T>> operation);
     }
 }
